@@ -27,7 +27,7 @@ import SwiftUI
     private let restart = IdleRestart()
     private var safeToRelaunch: Bool {
       guard let app = Voice.shared else { return false }
-      return !app.panelOpen && app.source.isEmpty && app.waiting == 0
+      return !Library.shared.busy && !app.panelOpen && app.source.isEmpty && app.waiting == 0
     }
 
     // Sparkle supplies this callback only after staging an automatic update.

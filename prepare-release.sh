@@ -11,6 +11,8 @@ swiftc "$tmp/Sessions.swift" "$tmp/Reply.swift" "$tmp/tests/main.swift" -o "$tmp
 "$tmp/check-sessions"
 swiftc "$tmp/Ducking.swift" "$tmp/tests/duck.swift" -o "$tmp/check-duck"
 "$tmp/check-duck"
+swiftc "$tmp/Models.swift" "$tmp/tests/catalogChecks.swift" -o "$tmp/check-models"
+"$tmp/check-models"
 swiftc "$tmp/IdleRestart.swift" "$tmp/tests/idle.swift" -o "$tmp/check-idle"
 "$tmp/check-idle"
 [[ $(cat "$tmp/VERSION") == "$version" ]]

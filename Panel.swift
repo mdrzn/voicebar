@@ -3,6 +3,7 @@ import SwiftUI
 
 struct Panel: View {
   @ObservedObject var v: Voice
+  @ObservedObject var store = Library.shared
   @ObservedObject var updates = Updates.shared
   @AppStorage("restartWhenIdle") var restart = true
 
@@ -36,7 +37,7 @@ struct Panel: View {
         Spacer()
         Picker("", selection: $v.engine) {
           Text("macOS").tag("macOS")
-          Text("Phonon · IT").tag("Phonon")
+          Text("Phonon").tag("Phonon")
           Text("Kokoro / Custom").tag("Adapter")
         }.labelsHidden().fixedSize()
         Button {
@@ -45,15 +46,33 @@ struct Panel: View {
           Image(systemName: "play.fill")
         }.help(tr("Test voice", "Prova voce"))
       }
+      Button {
+        store.language = v.engine == "Phonon" ? v.language : tr("en", "it")
+        store.confirm = false
+        store.message = ""
+        store.open = true
+      } label: {
+        Label(
+          tr("Voice models", "Modelli vocali")
+            + (v.engine == "Phonon" ? " · " + v.language.uppercased() : ""),
+          systemImage: "square.and.arrow.down")
+        Spacer()
+        Image(systemName: "chevron.right")
+      }.buttonStyle(.plain).foregroundStyle(.mint).disabled(store.busy)
       if v.engine == "Phonon" {
-        Link(
-          "Gradium Phonon 40M · CC BY-NC 4.0 ↗",
-          destination: URL(string: "https://huggingface.co/gradium/phonon-40m-it/tree/main")!)
+        if v.model.isEmpty {
+          Text(
+            tr("Choose a model above to get started.", "Scegli un modello qui sopra per iniziare.")
+          ).font(.caption)
+        }
         HStack {
-          Button(v.runtime.isEmpty ? "ptts…" : "✓ ptts") { choose(\.runtime) }
-          Button(tr("Model folder", "Cartella modello") + (v.model.isEmpty ? "…" : " ✓")) {
-            choose(\.model, folder: true)
-          }
+          Button(tr("Import folder…", "Importa cartella…")) { choose(\.model, folder: true) }
+          Picker("", selection: $v.language) {
+            ForEach(["it", "en", "fr", "de", "es", "pt"], id: \.self) { code in
+              Text(code.uppercased()).tag(code)
+            }
+          }.labelsHidden().fixedSize().disabled(
+            Pack.allCases.contains { $0.folder(store.root).path == v.model })
         }
       } else if v.engine == "Adapter" {
         Text(
@@ -106,6 +125,13 @@ struct Panel: View {
           Toggle("", isOn: Binding(get: { v.enabled }, set: { _ in v.toggle() })).labelsHidden()
         }
       }
+      if store.busy && !store.open {
+        HStack {
+          Text(store.message)
+          Spacer()
+          Button(tr("Cancel", "Annulla")) { store.cancel() }
+        }
+      }
       if !v.source.isEmpty {
         HStack {
           Button {
@@ -123,7 +149,9 @@ struct Panel: View {
           Button(v.shortcut ? "Stop  ⌥⌘J" : "Stop") { v.stop() }
         }
       }
-      if v.settings {
+      if store.open {
+        Catalog(v: v)
+      } else if v.settings {
         Toggle(
           tr("Open at login", "Apri al login"), isOn: Binding(get: { v.login }, set: v.selectLogin))
         Divider()
@@ -176,17 +204,25 @@ struct Panel: View {
       Divider()
       HStack {
         Button {
-          v.settings.toggle()
+          if store.open {
+            store.open = false
+            store.token = ""
+          } else {
+            v.settings.toggle()
+          }
         } label: {
           Label(
-            v.settings ? tr("Back", "Indietro") : tr("Settings", "Impostazioni"),
-            systemImage: v.settings ? "chevron.left" : "gearshape")
+            store.open || v.settings ? tr("Back", "Indietro") : tr("Settings", "Impostazioni"),
+            systemImage: store.open || v.settings ? "chevron.left" : "gearshape")
         }
         Spacer()
         Link(tr("Guide", "Guida"), destination: URL(string: "https://github.com/mdrzn/voicebar")!)
         Button(tr("Quit", "Esci")) { NSApp.terminate(nil) }
       }.buttonStyle(.plain).foregroundStyle(.secondary)
     }.toggleStyle(.switch).controlSize(.small).tint(.mint).padding(18).frame(width: 358)
-      .onAppear { v.panelOpen = true }.onDisappear { v.panelOpen = false }
+      .onAppear { v.panelOpen = true }.onDisappear {
+        v.panelOpen = false
+        store.token = ""
+      }
   }
 }

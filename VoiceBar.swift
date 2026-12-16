@@ -97,15 +97,15 @@ import SwiftUI
       stop()
     }
   }
-  @Published var model = "" {
+  @Published var language = "it" {
     didSet {
-      defaults.set(model, forKey: "model")
+      defaults.set(language, forKey: "language")
       stop()
     }
   }
-  @Published var runtime = "" {
+  @Published var model = "" {
     didSet {
-      defaults.set(runtime, forKey: "runtime")
+      defaults.set(model, forKey: "model")
       stop()
     }
   }
@@ -127,9 +127,10 @@ import SwiftUI
     speed = min(1.6, max(0.8, defaults.double(forKey: "speed")))
 
     mode = defaults.string(forKey: "mode") ?? "brief"
+    language = defaults.string(forKey: "language") ?? "it"
     engine = defaults.string(forKey: "engine") ?? "macOS"
     for (key, path) in [
-      ("model", \Voice.model), ("runtime", \Voice.runtime), ("adapter", \Voice.adapter),
+      ("model", \Voice.model), ("adapter", \Voice.adapter),
     ] {
       self[keyPath: path] = defaults.string(forKey: key) ?? ""
     }
@@ -211,6 +212,10 @@ import SwiftUI
   }
   func test() {
     stop()
+    if engine == "Phonon" {
+      play("VoiceBar", Reply(source: "VoiceBar", text: "", id: "").notice(language: language))
+      return
+    }
     play(
       "VoiceBar",
       tr(
@@ -263,7 +268,9 @@ import SwiftUI
     last = item
     play(
       item.source,
-      mode == "full" && !item.text.isEmpty ? item.source + ". " + item.text : item.notice)
+      mode == "full" && !item.text.isEmpty
+        ? item.source + ". " + item.text
+        : (engine == "Phonon" ? item.notice(language: language) : item.notice))
   }
   func pause() {
     paused.toggle()
@@ -320,13 +327,13 @@ import SwiftUI
     let text = pieces.removeFirst()
     let input = Pipe()
     if engine == "Phonon" {
-      guard !model.isEmpty, !runtime.isEmpty else {
+      guard !model.isEmpty else {
         fail()
         return
       }
-      process.executableURL = URL(fileURLWithPath: runtime)
+      process.executableURL = Bundle.main.bundleURL.appendingPathComponent("Contents/MacOS/ptts")
       process.arguments = [
-        "--model", model, "--weights", "model.q8.gguf", "--threads", "4", "--lang", "it", "-o",
+        "--model", model, "--weights", "model.q8.gguf", "--threads", "4", "--lang", language, "-o",
         output.path, "--", text,
       ]
       process.standardInput = FileHandle.nullDevice

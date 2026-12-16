@@ -13,8 +13,9 @@ bin="$target/MacOS/VoiceBar"
 ditto --noextattr --noqtn "$sdk/Sparkle.framework" "$target/Frameworks/Sparkle.framework"
 cp "$sdk/LICENSE" "$target/Resources/Sparkle-LICENSE.txt"
 cp LICENSE NOTICE "$target/Resources/"
+./runtime.sh "$target"
 compile(){
-  xcrun swiftc -O -swift-version 5 -target "$1-apple-macos14.0" VoiceBar.swift Sessions.swift Reply.swift Panel.swift Ducking.swift Updates.swift IdleRestart.swift \
+  xcrun swiftc -O -swift-version 5 -target "$1-apple-macos14.0" VoiceBar.swift Sessions.swift Reply.swift Panel.swift Models.swift Catalog.swift Ducking.swift Updates.swift IdleRestart.swift \
     -F "$sdk" -framework Sparkle -Xlinker -rpath -Xlinker '@executable_path/../Frameworks' -o "$tmp/VoiceBar-$1"
 }
 if [[ ${1:-} == --universal ]]; then
