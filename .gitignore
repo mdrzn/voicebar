@@ -1,0 +1,10 @@
+*.app
+*.zip
+dist/
+.DS_Store
+.local/
+build/
+*.log
+*.gguf
+*.safetensors
+*.onnx

@@ -1,0 +1,15 @@
+#!/bin/sh
+# Bring your own virtual environment and model files. No downloads at runtime.
+set -eu
+cd "$(dirname "$0")"
+exec .venv/bin/python -c '
+import sys
+import soundfile
+from kokoro_onnx import Kokoro
+from misaki.espeak import EspeakG2P
+text = sys.stdin.buffer.read().decode("utf-8").strip()
+phonemes, _ = EspeakG2P(language="it")(text)
+voice = Kokoro("kokoro-v1.0.onnx", "voices-v1.0.bin")
+audio, rate = voice.create(phonemes, "im_nicola", is_phonemes=True)
+soundfile.write(sys.argv[1], audio, rate, format="WAV")
+' "$1"
