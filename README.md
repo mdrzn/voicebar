@@ -1,6 +1,4 @@
-# VoiceBar
-
-[![Release downloads](https://img.shields.io/github/downloads/mdrzn/voicebar/total?color=2ea44f)](https://github.com/mdrzn/voicebar/releases)
+# VoiceBar <a href="https://github.com/mdrzn/voicebar/releases"><img align="right" height="20" src="https://img.shields.io/github/downloads/mdrzn/voicebar/total?color=2ea44f" alt="Release downloads"></a>
 
 Hear when Codex or Claude Code finishes while you work in another window. VoiceBar lives in your Mac menu bar and can read new replies aloud, briefly lowering your music while it speaks.
 
