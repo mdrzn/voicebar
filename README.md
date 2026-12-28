@@ -1,5 +1,7 @@
 # VoiceBar
 
+[![Release downloads](https://img.shields.io/github/downloads/mdrzn/voicebar/total?color=2ea44f)](https://github.com/mdrzn/voicebar/releases)
+
 Hear when Codex or Claude Code finishes while you work in another window. VoiceBar lives in your Mac menu bar and can read new replies aloud, briefly lowering your music while it speaks.
 
 [**Download VoiceBar for macOS**](https://github.com/mdrzn/voicebar/releases/latest/download/VoiceBar.zip) · [Releases](https://github.com/mdrzn/voicebar/releases) · [Optional voices](#optional-voices)
